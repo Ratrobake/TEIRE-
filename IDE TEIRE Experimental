@@ -1,0 +1,168 @@
+
+import tkinter as tk
+from tkinter import ttk
+import random
+import re
+
+class TeireIDE:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("TEIRE IDE 0.1")
+        self.root.geometry("850x600")
+        self.root.configure(bg="#17191f")
+
+        self.variables = {}
+
+        title = tk.Label(
+            root,
+            text="TEIRE IDE",
+            font=("Arial", 22, "bold"),
+            fg="#f4c542",
+            bg="#17191f"
+        )
+        title.pack(pady=12)
+
+        tk.Label(
+            root, text="Editor de código TEIRE",
+            fg="white", bg="#17191f"
+        ).pack()
+
+        self.editor = tk.Text(
+            root,
+            height=13,
+            bg="#222630",
+            fg="#ffffff",
+            insertbackground="white",
+            font=("Consolas", 14),
+            relief="flat",
+            padx=12,
+            pady=12
+        )
+        self.editor.pack(fill="both", padx=15, pady=8)
+
+        self.editor.insert("1.0", """+caja=cubo
+/
++hola, mundo!
+/
+100%""")
+
+        buttons = tk.Frame(root, bg="#17191f")
+        buttons.pack(pady=8)
+
+        ttk.Button(
+            buttons, text="▶ Ejecutar",
+            command=self.run
+        ).pack(side="left", padx=5)
+
+        ttk.Button(
+            buttons, text="Limpiar consola",
+            command=self.clear
+        ).pack(side="left", padx=5)
+
+        tk.Label(
+            root, text="Consola",
+            fg="white", bg="#17191f"
+        ).pack()
+
+        self.output = tk.Text(
+            root,
+            height=10,
+            bg="#101216",
+            fg="#70e69a",
+            font=("Consolas", 12),
+            relief="flat",
+            padx=10,
+            pady=10,
+            state="disabled"
+        )
+        self.output.pack(fill="both", expand=True, padx=15, pady=8)
+
+    def write(self, text):
+        self.output.config(state="normal")
+        self.output.insert("end", str(text) + "\n")
+        self.output.see("end")
+        self.output.config(state="disabled")
+
+    def clear(self):
+        self.output.config(state="normal")
+        self.output.delete("1.0", "end")
+        self.output.config(state="disabled")
+
+    def run(self):
+        self.clear()
+        self.variables = {}
+
+        code = self.editor.get("1.0", "end").strip()
+
+        commands = [
+            part.strip()
+            for part in code.split("/")
+            if part.strip()
+        ]
+
+        probability = 100
+
+        self.write("=== TEIRE 0.1 ===")
+
+        try:
+            for command in commands:
+
+                # Probabilidad
+                if re.fullmatch(r"\d+(?:\.\d+)?%", command):
+                    probability = float(command[:-1])
+
+                    if not 0 <= probability <= 100:
+                        raise ValueError(
+                            "La probabilidad debe estar entre 0 y 100."
+                        )
+
+                    self.write(
+                        f"Probabilidad establecida: {probability}%"
+                    )
+                    continue
+
+                # Agregar algo
+                if command.startswith("+"):
+
+                    if random.random() * 100 >= probability:
+                        self.write("Acción no ejecutada.")
+                        probability = 100
+                        continue
+
+                    content = command[1:].strip()
+
+                    # Asociación mediante =
+                    if "=" in content:
+                        key, value = content.split("=", 1)
+
+                        key = key.strip()
+                        value = value.strip()
+
+                        self.variables[key] = value
+
+                        self.write(
+                            f"[ASOCIACIÓN] {key} = {value}"
+                        )
+
+                    else:
+                        self.write(content)
+
+                    probability = 100
+                    continue
+
+                self.write(f"Error: instrucción desconocida: {command}")
+
+            self.write("=== FIN DEL PROGRAMA ===")
+
+            if self.variables:
+                self.write("\nVariables:")
+                for key, value in self.variables.items():
+                    self.write(f"{key} = {value}")
+
+        except Exception as error:
+            self.write(f"ERROR: {error}")
+
+
+root = tk.Tk()
+app = TeireIDE(root)
+root.mainloop()
