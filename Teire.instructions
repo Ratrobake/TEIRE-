@@ -1,0 +1,16 @@
+Esolang:Teire
+/ significa 'división'
+
+
++ significa que vas agregar algo
+ 
+ = significa que algo es igual a otro algo
+
+  % significa la probabilidad de algo,
+  
+ejemplo:
+  +caja=cubo
+  /
+  +hola, mundo!
+  /
+  100%
